@@ -1,0 +1,10 @@
+{
+  "name": "五年級國語段考自主練習平台",
+  "short_name": "國語段考複習",
+  "description": "115上翰林國小五年級國語（第7-12課＋統整活動3、4＋來閱讀二）iPad自主練習與進度查看平台",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FAF7F2",
+  "theme_color": "#1F7A6F",
+  "lang": "zh-Hant-TW"
+}

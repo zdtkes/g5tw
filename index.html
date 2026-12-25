@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="國語段考複習" />
+  <meta name="theme-color" content="#1F7A6F" />
+  <title>115上 五年級國語 段考自主練習平台</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="font-md">
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand" id="brandHomeBtn" title="回到首頁">
+        <div class="brand-badge">國</div>
+        <div class="brand-text">
+          <h1 id="appTitle">五年級國語 段考自主練習</h1>
+          <p id="appSubtitle">第7～12課・統整活動3、4・來閱讀二</p>
+        </div>
+      </div>
+      <div class="header-stats">
+        <span class="pill pill-amber" id="headerStreak">🔥 連續 0 天</span>
+        <span class="pill pill-teal" id="headerStars">⭐ 0 顆星</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+
+    <!-- ==================== HOME VIEW ==================== -->
+    <section id="view-home" class="view active">
+      <div class="hero-grid">
+        <div class="card hero-card">
+          <div>
+            <h2 id="heroGreeting">準備好挑戰段考複習了嗎？</h2>
+            <p id="heroSubtitle">涵蓋第7～12課、統整活動3/4、來閱讀二《媽祖藍眼淚》與段考跨課次整合評量。</p>
+          </div>
+          <div class="hero-actions">
+            <button class="btn btn-white" id="quickContinueBtn">🚀 開始今日練習</button>
+            <button class="btn btn-glass" id="quickMockBtn">⏱️ 模擬段考 (25題)</button>
+            <button class="btn btn-glass" id="quickWrongBtn">📕 錯題重練</button>
+          </div>
+        </div>
+
+        <div class="card daily-card">
+          <div class="ring-wrap">
+            <svg width="96" height="96" viewBox="0 0 96 96">
+              <circle cx="48" cy="48" r="40" fill="none" stroke="#EFEAE0" stroke-width="9" />
+              <circle id="dailyRing" cx="48" cy="48" r="40" fill="none" stroke="#1F7A6F" stroke-width="9"
+                      stroke-linecap="round" stroke-dasharray="251.3" stroke-dashoffset="251.3" />
+            </svg>
+            <div class="ring-center">
+              <strong id="dailyCountText">0/20</strong>
+              <span>今日題數</span>
+            </div>
+          </div>
+          <div class="daily-info">
+            <h3>每日自主目標</h3>
+            <p id="dailyMsg">每天練習 20 題，穩穩掌握段考重點！</p>
+            <button class="btn btn-outline btn-sm" id="goProgressFromHome">查看完整進度 →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <h2 class="section-title">📚 課次練習地圖</h2>
+        <span class="muted" id="totalBankInfo">載入題庫中...</span>
+      </div>
+      <div id="lessonGrid" class="lesson-grid"></div>
+    </section>
+
+    <!-- ==================== PRACTICE VIEW ==================== -->
+    <section id="view-practice" class="view">
+      <!-- Setup Panel -->
+      <div id="practiceSetup" class="card">
+        <div class="section-header" style="margin-top:0;">
+          <h2 class="section-title">✏️ 設定練習內容</h2>
+          <button class="btn btn-outline btn-sm" id="soundToggleBtn">🔔 音效：開</button>
+        </div>
+
+        <div class="setup-grid">
+          <div>
+            <span class="field-label">選擇課次範圍</span>
+            <select id="setupLessonSelect" style="width:100%; min-height:46px; padding:0 12px; border-radius:12px; border:1.5px solid var(--line); background:var(--surface); font-weight:700;"></select>
+          </div>
+          <div>
+            <span class="field-label">題目來源</span>
+            <div class="chip-group" id="setupSourceChips">
+              <button class="choice-chip active" data-value="ALL">全部</button>
+              <button class="choice-chip" data-value="試題">試題</button>
+              <button class="choice-chip" data-value="習作">習作</button>
+              <button class="choice-chip" data-value="素養題">素養題</button>
+            </div>
+          </div>
+          <div>
+            <span class="field-label">練習題數</span>
+            <div class="chip-group" id="setupCountChips">
+              <button class="choice-chip" data-value="10">10 題</button>
+              <button class="choice-chip active" data-value="15">15 題</button>
+              <button class="choice-chip" data-value="25">25 題</button>
+              <button class="choice-chip" data-value="999">全部</button>
+            </div>
+          </div>
+          <div>
+            <span class="field-label">出題策略</span>
+            <div class="chip-group" id="setupModeChips">
+              <button class="choice-chip active" data-value="smart">智慧未做優先</button>
+              <button class="choice-chip" data-value="random">隨機洗牌</button>
+              <button class="choice-chip" data-value="order">照順序練習</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+          <span class="muted" id="setupMatchCount">符合條件：0 題</span>
+          <button class="btn btn-primary" id="startCustomQuizBtn">開始練習 →</button>
+        </div>
+      </div>
+
+      <!-- Active Quiz Runner -->
+      <div id="quizRunner" style="display:none;">
+        <div class="quiz-topbar">
+          <button class="btn btn-outline btn-sm" id="exitQuizBtn">← 結束回選單</button>
+          <div class="quiz-progress-wrap">
+            <div class="quiz-progress-label">
+              <span id="quizModeLabel">課次練習</span>
+              <span id="quizCounter">1 / 15</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="quizProgressFill" style="width:0%;"></div>
+            </div>
+          </div>
+          <span class="timer-pill" id="quizTimer" style="display:none;">30:00</span>
+          <div class="font-toggle" aria-label="字體大小">
+            <button data-font="font-sm">小</button>
+            <button data-font="font-md" class="active">中</button>
+            <button data-font="font-lg">大</button>
+          </div>
+        </div>
+
+        <div class="card quiz-card">
+          <div class="quiz-badges">
+            <span class="badge badge-lesson" id="qLessonBadge">第07課</span>
+            <span class="badge badge-source" id="qSourceBadge">試題</span>
+            <span class="badge badge-cat" id="qCatBadge">課文理解</span>
+          </div>
+
+          <div id="qPassage" class="passage-box" style="display:none;"></div>
+          <div id="qStem" class="question-stem">題目載入中...</div>
+          <div id="qOptions" class="options-list"></div>
+
+          <div id="qFeedback" class="feedback-box" style="display:none;"></div>
+
+          <div class="quiz-footer">
+            <span class="muted" id="quizHint">請點選一個最合適的答案</span>
+            <div style="display:flex; gap:10px;">
+              <button class="btn btn-outline" id="skipQuestionBtn" style="display:none;">跳過</button>
+              <button class="btn btn-primary" id="nextQuestionBtn" style="display:none;">下一題 →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Session Summary -->
+      <div id="quizSummary" class="card summary-hero" style="display:none;">
+        <div class="muted" id="summarySubtitle">練習完成！</div>
+        <div class="summary-score" id="summaryScore">90 分</div>
+        <div class="summary-stars" id="summaryStars">⭐⭐⭐</div>
+        <p id="summaryMessage" style="margin:0; font-weight:700; font-size:1.05rem;"></p>
+
+        <div class="summary-stats">
+          <div class="mini-stat">
+            <strong id="sumCorrect">0 / 0</strong>
+            <span>答對題數</span>
+          </div>
+          <div class="mini-stat">
+            <strong id="sumTime">00:00</strong>
+            <span>作答時間</span>
+          </div>
+          <div class="mini-stat">
+            <strong id="sumNewStars">+0</strong>
+            <span>獲得星星</span>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:20px;">
+          <button class="btn btn-amber" id="retryWrongSessionBtn" style="display:none;">📕 重練本次錯題</button>
+          <button class="btn btn-primary" id="practiceAgainBtn">再練一回</button>
+          <button class="btn btn-outline" id="summaryGoProgressBtn">查看進度</button>
+        </div>
+
+        <div id="summaryWrongList" style="margin-top:24px; text-align:left; display:grid; gap:10px;"></div>
+      </div>
+    </section>
+
+    <!-- ==================== PROGRESS VIEW ==================== -->
+    <section id="view-progress" class="view">
+      <div class="section-header" style="margin-top:0;">
+        <h2 class="section-title">📊 學習進度總覽</h2>
+        <span class="muted" id="progressLastActive">尚無作答紀錄</span>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="card kpi-card">
+          <div class="kpi-label">總題庫覆蓋率</div>
+          <div class="kpi-value" id="kpiCoverage">0%</div>
+          <div class="kpi-sub" id="kpiCoverageSub">已練習 0 / 0 題</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-label">累計正確率</div>
+          <div class="kpi-value" id="kpiAccuracy">0%</div>
+          <div class="kpi-sub" id="kpiAccuracySub">累計作答 0 次</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-label">已精熟課次</div>
+          <div class="kpi-value" id="kpiMastered">0 / 10</div>
+          <div class="kpi-sub">覆蓋率 ≥ 60% 且正確率 ≥ 80%</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-label">待複習錯題</div>
+          <div class="kpi-value" id="kpiWrong" style="color:var(--danger);">0</div>
+          <div class="kpi-sub">建議段考前全部清空</div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <h2 class="section-title">📈 各課次熟練度</h2>
+      </div>
+      <div class="card">
+        <div id="lessonProgressRows" class="row-list"></div>
+      </div>
+
+      <div class="section-header">
+        <h2 class="section-title">🎯 題型強弱分析</h2>
+      </div>
+      <div class="card">
+        <div id="categoryProgressRows" class="row-list"></div>
+      </div>
+
+      <div class="section-header">
+        <h2 class="section-title">🗂️ 題本來源分布</h2>
+      </div>
+      <div class="card">
+        <div id="sourceProgressRows" class="row-list"></div>
+      </div>
+
+      <div class="section-header">
+        <h2 class="section-title">🕒 最近練習紀錄</h2>
+      </div>
+      <div class="card table-wrap">
+        <table class="log-table">
+          <thead>
+            <tr>
+              <th>時間</th>
+              <th>練習模式</th>
+              <th>分數</th>
+              <th>答對</th>
+              <th>耗時</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="section-header">
+        <h2 class="section-title">⚙️ 紀錄備份與管理（家長 / 老師）</h2>
+      </div>
+      <div class="card" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <button class="btn btn-outline btn-sm" id="exportDataBtn">📤 匯出進度 (JSON)</button>
+        <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+          📥 匯入進度
+          <input type="file" id="importDataInput" accept="application/json" style="display:none;" />
+        </label>
+        <button class="btn btn-danger-soft btn-sm" id="resetDataBtn">🗑️ 重置所有進度</button>
+      </div>
+    </section>
+
+    <!-- ==================== WRONG BOOK VIEW ==================== -->
+    <section id="view-wrong" class="view">
+      <div class="section-header" style="margin-top:0;">
+        <h2 class="section-title">📕 錯題複習本</h2>
+        <button class="btn btn-amber btn-sm" id="startWrongBookQuizBtn">開始錯題特訓</button>
+      </div>
+
+      <div class="card" style="margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <span class="muted">篩選課次：</span>
+          <select id="wrongLessonFilter" style="min-height:40px; padding:0 10px; border-radius:10px; border:1.5px solid var(--line); background:var(--surface); font-weight:700;"></select>
+        </div>
+        <span class="muted" id="wrongCountLabel">共 0 題待複習</span>
+      </div>
+
+      <div id="wrongListContainer" style="display:grid; gap:12px;"></div>
+    </section>
+
+  </main>
+
+  <nav class="bottom-nav" aria-label="主要導覽">
+    <div class="bottom-nav-inner">
+      <button class="nav-btn active" data-view="home">
+        <span class="nav-icon">🏠</span>
+        <span>首頁</span>
+      </button>
+      <button class="nav-btn" data-view="practice">
+        <span class="nav-icon">✏️</span>
+        <span>練習</span>
+      </button>
+      <button class="nav-btn" data-view="progress">
+        <span class="nav-icon">📊</span>
+        <span>進度</span>
+      </button>
+      <button class="nav-btn" data-view="wrong">
+        <span class="nav-icon">📕</span>
+        <span>錯題本</span>
+        <span class="nav-badge" id="navWrongBadge" style="display:none;">0</span>
+      </button>
+    </div>
+  </nav>
+
+  <script src="data/questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
