@@ -917,3 +917,95 @@ table.log-table th {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Flashcard / Self-Check Mode ---------- */
+.badge-flash {
+  background: #F0EBF9;
+  color: #5B3FA6;
+}
+
+.btn-success {
+  background: var(--success);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(42, 147, 100, 0.25);
+}
+.btn-success:hover { background: #227952; }
+
+.flashcard-area {
+  display: grid;
+  gap: 14px;
+}
+
+.fc-input {
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 2px solid var(--line);
+  background: #FBF9F4;
+  font-family: inherit;
+  font-size: 1.05em;
+  line-height: 1.5;
+  color: var(--ink);
+  resize: vertical;
+  transition: border-color 0.15s ease;
+}
+
+.fc-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  background: #FFFFFF;
+}
+
+.fc-reveal-btn {
+  width: 100%;
+  min-height: 54px;
+  font-size: 1.05rem;
+}
+
+.fc-answer-box {
+  background: #F4F9F8;
+  border: 2px solid #BFE3DD;
+  border-radius: 16px;
+  padding: 18px;
+  animation: fadeIn 0.2s ease;
+}
+
+.fc-answer-label {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--primary-dark);
+  margin-bottom: 6px;
+}
+
+.fc-answer-text {
+  font-size: 1.25em;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  margin-bottom: 10px;
+}
+
+.fc-explanation {
+  font-size: 0.9rem;
+  color: var(--ink-muted);
+  line-height: 1.55;
+  margin-bottom: 16px;
+}
+
+.fc-self-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.fc-rate-btn {
+  min-height: 52px;
+  font-size: 1rem;
+}
+
+@media (max-width: 520px) {
+  .fc-self-actions {
+    grid-template-columns: 1fr;
+  }
+}

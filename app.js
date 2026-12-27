@@ -63,7 +63,7 @@
 
   let state = loadState();
   let currentView = "home";
-  let setupFilter = { lesson: "ALL", source: "ALL", count: 15, mode: "smart" };
+  let setupFilter = { lesson: "ALL", source: "ALL", qtype: "ALL", count: 15, mode: "smart" };
   let quiz = null; // active quiz session
   let timerHandle = null;
 
@@ -269,13 +269,16 @@
     return questions.filter(q => {
       if (setupFilter.lesson !== "ALL" && q.lessonId !== setupFilter.lesson) return false;
       if (setupFilter.source !== "ALL" && q.source !== setupFilter.source) return false;
+      if (setupFilter.qtype !== "ALL" && (q.type || "choice") !== setupFilter.qtype) return false;
       return true;
     });
   }
 
   function updateSetupMatchCount() {
     const list = getFilteredSetupQuestions();
-    $("setupMatchCount").textContent = "符合條件：" + list.length + " 題";
+    const cCnt = list.filter(q => (q.type || "choice") === "choice").length;
+    const fCnt = list.filter(q => q.type === "flashcard").length;
+    $("setupMatchCount").textContent = "符合條件：" + list.length + " 題（選擇 " + cCnt + " ／ 閃卡 " + fCnt + "）";
     $("startCustomQuizBtn").disabled = list.length === 0;
   }
 
@@ -347,6 +350,7 @@
 
   function renderQuestion() {
     const q = quiz.list[quiz.index];
+    const isFlash = q.type === "flashcard";
     quiz.answered = false;
     const l = lessonMap[q.lessonId];
 
@@ -356,6 +360,7 @@
     $("qLessonBadge").textContent = l ? l.name : q.lessonId;
     $("qSourceBadge").textContent = q.source || "題庫";
     $("qCatBadge").textContent = q.category || "綜合";
+    $("qTypeBadge").style.display = isFlash ? "inline-flex" : "none";
 
     if (q.passage && q.passage.trim()) {
       $("qPassage").style.display = "block";
@@ -367,83 +372,82 @@
     $("qStem").textContent = q.stem;
 
     const optContainer = $("qOptions");
-    optContainer.innerHTML = "";
-    if (q.type === "open") {
-      const revealWrap = document.createElement("div");
-      revealWrap.style.display = "grid";
-      revealWrap.style.gap = "12px";
-
-      const tip = document.createElement("div");
-      tip.className = "passage-box";
-      tip.style.marginBottom = "0";
-      tip.textContent = "✏️ 請先想一想或在紙上作答，再點擊下方按鈕核對參考答案與解析。";
-      revealWrap.appendChild(tip);
-
-      const revealBtn = document.createElement("button");
-      revealBtn.className = "btn btn-primary";
-      revealBtn.style.minHeight = "54px";
-      revealBtn.textContent = "👀 顯示答案與詳解";
-      revealWrap.appendChild(revealBtn);
-
-      const ansBox = document.createElement("div");
-      ansBox.className = "feedback-box ok";
-      ansBox.style.display = "none";
-      ansBox.innerHTML =
-        '<h4>✅ 參考答案</h4>' +
-        '<p style="white-space:pre-line; font-weight:700;">' + escapeHtml(q.answerText || "") + '</p>' +
-        (q.explanation ? '<p style="margin-top:8px; white-space:pre-line;">' + escapeHtml(q.explanation) + '</p>' : "");
-      revealWrap.appendChild(ansBox);
-
-      const judgeRow = document.createElement("div");
-      judgeRow.style.display = "none";
-      judgeRow.style.gridTemplateColumns = "1fr 1fr";
-      judgeRow.style.gap = "12px";
-
-      const okBtn = document.createElement("button");
-      okBtn.className = "option-btn";
-      okBtn.style.justifyContent = "center";
-      okBtn.innerHTML = '<span class="option-marker" style="background:var(--success);color:#fff;">✓</span><span>我答對了</span>';
-      okBtn.addEventListener("click", () => handleAnswer(0));
-
-      const ngBtn = document.createElement("button");
-      ngBtn.className = "option-btn";
-      ngBtn.style.justifyContent = "center";
-      ngBtn.innerHTML = '<span class="option-marker" style="background:var(--danger);color:#fff;">✗</span><span>再練習一次</span>';
-      ngBtn.addEventListener("click", () => handleAnswer(1));
-
-      judgeRow.appendChild(okBtn);
-      judgeRow.appendChild(ngBtn);
-      revealWrap.appendChild(judgeRow);
-
-      revealBtn.addEventListener("click", () => {
-        revealBtn.style.display = "none";
-        ansBox.style.display = "block";
-        judgeRow.style.display = "grid";
-        $("quizHint").textContent = "核對完成後，請選擇「我答對了」或「再練習一次」";
+    const fcArea = $("qFlashcard");
+    if (isFlash) {
+      optContainer.style.display = "none";
+      optContainer.innerHTML = "";
+      fcArea.style.display = "grid";
+      $("fcUserInput").value = "";
+      $("fcRevealBtn").style.display = "inline-flex";
+      $("fcAnswerBox").style.display = "none";
+      $("fcAnswerText").textContent = q.answerText || "";
+      $("fcExplanation").textContent = q.explanation || "";
+      $("fcWrongBtn").disabled = false;
+      $("fcCorrectBtn").disabled = false;
+      $("quizHint").textContent = "先思考或試寫答案，再按「顯示參考答案」自我評分";
+    } else {
+      fcArea.style.display = "none";
+      optContainer.style.display = "grid";
+      optContainer.innerHTML = "";
+      q.options.forEach((optText, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.innerHTML =
+          '<span class="option-marker">' + (MARKERS[idx] || (idx + 1)) + '</span>' +
+          '<span>' + escapeHtml(optText) + '</span>';
+        btn.addEventListener("click", () => handleAnswer(idx));
+        optContainer.appendChild(btn);
       });
-
-      optContainer.appendChild(revealWrap);
-      $("qFeedback").style.display = "none";
-      $("nextQuestionBtn").style.display = "none";
-      $("skipQuestionBtn").style.display = quiz.isMockExam ? "inline-flex" : "none";
-      $("quizHint").textContent = "思考完成後，點擊「顯示答案與詳解」核對";
-      return;
+      $("quizHint").textContent = "請點選一個最合適的答案";
     }
-
-    q.options.forEach((optText, idx) => {
-      const btn = document.createElement("button");
-      btn.className = "option-btn";
-      btn.innerHTML =
-        '<span class="option-marker">' + (MARKERS[idx] || (idx + 1)) + '</span>' +
-        '<span>' + escapeHtml(optText) + '</span>';
-      btn.addEventListener("click", () => handleAnswer(idx));
-      optContainer.appendChild(btn);
-    });
 
     $("qFeedback").style.display = "none";
     $("nextQuestionBtn").style.display = "none";
     $("skipQuestionBtn").style.display = quiz.isMockExam ? "inline-flex" : "none";
-    $("quizHint").textContent = "請點選一個最合適的答案";
+  }
+
+  function handleFlashcardRate(isCorrect) {
+    if (!quiz || quiz.answered) return;
+    quiz.answered = true;
+    const q = quiz.list[quiz.index];
+
+    $("fcWrongBtn").disabled = true;
+    $("fcCorrectBtn").disabled = true;
+
+    const st = state.questionStats[q.id] || { attempts: 0, correct: 0, lastWrongOpt: null, inWrongBook: false, lastTs: 0 };
+    st.attempts++;
+    st.lastTs = Date.now();
+    state.attempts++;
+    if (isCorrect) {
+      st.correct++;
+      state.correctAttempts++;
+      quiz.correctCount++;
+      st.inWrongBook = false;
+      state.stars += 1;
+      quiz.earnedStars += 1;
+    } else {
+      st.lastWrongOpt = -1;
+      st.inWrongBook = true;
+      quiz.wrongItems.push({ q, selectedIdx: -1 });
+    }
+    state.questionStats[q.id] = st;
+    touchDailyProgress();
+    saveState();
+    updateHeader();
+    playTone(isCorrect);
+
+    const fb = $("qFeedback");
+    fb.className = "feedback-box " + (isCorrect ? "ok" : "ng");
+    fb.innerHTML = isCorrect
+      ? '<h4>🎉 太棒了！已標記為熟悉 (+1 顆星)</h4>'
+      : '<h4>💪 已加入「錯題本」，考前記得再複習一次！</h4>';
+    fb.style.display = "block";
+
+    $("skipQuestionBtn").style.display = "none";
+    const nextBtn = $("nextQuestionBtn");
+    nextBtn.style.display = "inline-flex";
+    nextBtn.textContent = (quiz.index + 1 >= quiz.list.length) ? "查看成績 🎉" : "下一題 →";
+    $("quizHint").textContent = isCorrect ? "+1 顆星星 ✨" : "已加入錯題本 📕";
   }
 
   function handleAnswer(selectedIdx) {
@@ -568,16 +572,21 @@
       const div = document.createElement("div");
       div.className = "wrong-item";
       const l = lessonMap[item.q.lessonId];
+      const isFlash = item.q.type === "flashcard";
+      const ansLine = isFlash
+        ? '<span style="color:var(--success); font-weight:700;">參考答案：' + escapeHtml(item.q.answerText || "") + '</span>'
+        : '<span style="color:var(--danger);">你的答案：' + escapeHtml((item.q.options && item.q.options[item.selectedIdx]) || "未作答") + '</span>' +
+          '<span style="color:var(--success); font-weight:700;">正解：' + escapeHtml((item.q.options && item.q.options[item.q.answer]) || "") + '</span>';
       div.innerHTML =
         '<div class="wrong-item-head">' +
-          '<span class="badge badge-lesson">' + escapeHtml(l ? l.name : item.q.lessonId) + '</span>' +
+          '<div style="display:flex; gap:6px; flex-wrap:wrap;">' +
+            '<span class="badge badge-lesson">' + escapeHtml(l ? l.name : item.q.lessonId) + '</span>' +
+            (isFlash ? '<span class="badge badge-flash">閃卡</span>' : '') +
+          '</div>' +
           '<span class="muted">' + escapeHtml(item.q.source) + '</span>' +
         '</div>' +
         '<div style="font-weight:700;">' + escapeHtml(item.q.stem) + '</div>' +
-        '<div class="wrong-ans-line">' +
-          '<span style="color:var(--danger);">你的答案：' + escapeHtml(item.q.options[item.selectedIdx] || "未作答") + '</span>' +
-          '<span style="color:var(--success); font-weight:700;">正解：' + escapeHtml(item.q.options[item.q.answer]) + '</span>' +
-        '</div>';
+        '<div class="wrong-ans-line">' + ansLine + '</div>';
       wList.appendChild(div);
     });
 
@@ -703,19 +712,22 @@
       const l = lessonMap[q.lessonId];
       const div = document.createElement("div");
       div.className = "wrong-item";
+      const isFlash = q.type === "flashcard";
+      const ansLine = isFlash
+        ? '<span style="color:var(--success); font-weight:700;">參考答案：' + escapeHtml(q.answerText || "") + '</span>'
+        : '<span style="color:var(--danger);">上次選：' + escapeHtml((q.options && q.options[st.lastWrongOpt]) || "—") + '</span>' +
+          '<span style="color:var(--success); font-weight:700;">正確答案：' + escapeHtml((q.options && q.options[q.answer]) || "") + '</span>';
       div.innerHTML =
         '<div class="wrong-item-head">' +
           '<div style="display:flex; gap:6px; flex-wrap:wrap;">' +
             '<span class="badge badge-lesson">' + escapeHtml(l ? l.name : q.lessonId) + '</span>' +
             '<span class="badge badge-source">' + escapeHtml(q.source) + '</span>' +
+            (isFlash ? '<span class="badge badge-flash">閃卡</span>' : '') +
           '</div>' +
           '<button class="btn btn-outline btn-sm" data-clear="' + escapeHtml(id) + '">✓ 已學會，移出</button>' +
         '</div>' +
         '<div style="font-weight:700; line-height:1.55;">' + escapeHtml(q.stem) + '</div>' +
-        '<div class="wrong-ans-line">' +
-          '<span style="color:var(--danger);">上次選：' + escapeHtml(q.options[st.lastWrongOpt] || "—") + '</span>' +
-          '<span style="color:var(--success); font-weight:700;">正確答案：' + escapeHtml(q.options[q.answer]) + '</span>' +
-        '</div>';
+        '<div class="wrong-ans-line">' + ansLine + '</div>';
       div.querySelector("[data-clear]").addEventListener("click", () => {
         state.questionStats[id].inWrongBook = false;
         saveState();
@@ -744,7 +756,8 @@
     });
 
     $("quickMockBtn").addEventListener("click", () => {
-      const pool = shuffle(questions).slice(0, Math.min(25, questions.length));
+      const choicePool = questions.filter(q => (q.type || "choice") === "choice");
+      const pool = shuffle(choicePool).slice(0, Math.min(25, choicePool.length));
       if (pool.length === 0) return;
       launchQuiz(pool, "模擬段考（限時30分）", true, 30 * 60);
     });
@@ -774,8 +787,16 @@
       });
     }
     bindChips("setupSourceChips", "source");
+    bindChips("setupTypeChips", "qtype");
     bindChips("setupCountChips", "count");
     bindChips("setupModeChips", "mode");
+
+    $("fcRevealBtn").addEventListener("click", () => {
+      $("fcRevealBtn").style.display = "none";
+      $("fcAnswerBox").style.display = "block";
+    });
+    $("fcWrongBtn").addEventListener("click", () => handleFlashcardRate(false));
+    $("fcCorrectBtn").addEventListener("click", () => handleFlashcardRate(true));
 
     $("startCustomQuizBtn").addEventListener("click", () => startQuizFromSetup());
     $("exitQuizBtn").addEventListener("click", () => {
@@ -864,9 +885,10 @@
     // Keyboard shortcuts (desktop convenience)
     document.addEventListener("keydown", e => {
       if (!quiz || currentView !== "practice") return;
-      if (!quiz.answered && ["1", "2", "3", "4"].includes(e.key)) {
+      const cur = quiz.list[quiz.index];
+      if (!quiz.answered && cur.type !== "flashcard" && ["1", "2", "3", "4"].includes(e.key)) {
         const idx = Number(e.key) - 1;
-        if (idx < quiz.list[quiz.index].options.length) handleAnswer(idx);
+        if (idx < cur.options.length) handleAnswer(idx);
       } else if (quiz.answered && (e.key === "Enter" || e.key === " ")) {
         e.preventDefault();
         advanceQuestion();

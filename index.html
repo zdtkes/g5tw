@@ -97,6 +97,14 @@
             </div>
           </div>
           <div>
+            <span class="field-label">題型模式</span>
+            <div class="chip-group" id="setupTypeChips">
+              <button class="choice-chip active" data-value="ALL">全部題型</button>
+              <button class="choice-chip" data-value="choice">選擇題</button>
+              <button class="choice-chip" data-value="flashcard">閃卡 / 問答</button>
+            </div>
+          </div>
+          <div>
             <span class="field-label">練習題數</span>
             <div class="chip-group" id="setupCountChips">
               <button class="choice-chip" data-value="10">10 題</button>
@@ -147,11 +155,27 @@
             <span class="badge badge-lesson" id="qLessonBadge">第07課</span>
             <span class="badge badge-source" id="qSourceBadge">試題</span>
             <span class="badge badge-cat" id="qCatBadge">課文理解</span>
+            <span class="badge badge-flash" id="qTypeBadge" style="display:none;">閃卡自評</span>
           </div>
 
           <div id="qPassage" class="passage-box" style="display:none;"></div>
           <div id="qStem" class="question-stem">題目載入中...</div>
           <div id="qOptions" class="options-list"></div>
+
+          <!-- Flashcard / Fill-in-the-blank interactive area -->
+          <div id="qFlashcard" class="flashcard-area" style="display:none;">
+            <textarea id="fcUserInput" class="fc-input" rows="2" placeholder="在這裡試寫答案或造句（選填，寫完可按下方對答案）"></textarea>
+            <button class="btn btn-primary fc-reveal-btn" id="fcRevealBtn">👀 顯示參考答案</button>
+            <div id="fcAnswerBox" class="fc-answer-box" style="display:none;">
+              <div class="fc-answer-label">參考答案</div>
+              <div id="fcAnswerText" class="fc-answer-text"></div>
+              <div id="fcExplanation" class="fc-explanation"></div>
+              <div class="fc-self-actions">
+                <button class="btn btn-danger-soft fc-rate-btn" id="fcWrongBtn">✗ 還不熟（加入錯題）</button>
+                <button class="btn btn-success fc-rate-btn" id="fcCorrectBtn">✓ 我答對了！</button>
+              </div>
+            </div>
+          </div>
 
           <div id="qFeedback" class="feedback-box" style="display:none;"></div>
 
