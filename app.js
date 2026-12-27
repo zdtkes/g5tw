@@ -368,6 +368,68 @@
 
     const optContainer = $("qOptions");
     optContainer.innerHTML = "";
+    if (q.type === "open") {
+      const revealWrap = document.createElement("div");
+      revealWrap.style.display = "grid";
+      revealWrap.style.gap = "12px";
+
+      const tip = document.createElement("div");
+      tip.className = "passage-box";
+      tip.style.marginBottom = "0";
+      tip.textContent = "✏️ 請先想一想或在紙上作答，再點擊下方按鈕核對參考答案與解析。";
+      revealWrap.appendChild(tip);
+
+      const revealBtn = document.createElement("button");
+      revealBtn.className = "btn btn-primary";
+      revealBtn.style.minHeight = "54px";
+      revealBtn.textContent = "👀 顯示答案與詳解";
+      revealWrap.appendChild(revealBtn);
+
+      const ansBox = document.createElement("div");
+      ansBox.className = "feedback-box ok";
+      ansBox.style.display = "none";
+      ansBox.innerHTML =
+        '<h4>✅ 參考答案</h4>' +
+        '<p style="white-space:pre-line; font-weight:700;">' + escapeHtml(q.answerText || "") + '</p>' +
+        (q.explanation ? '<p style="margin-top:8px; white-space:pre-line;">' + escapeHtml(q.explanation) + '</p>' : "");
+      revealWrap.appendChild(ansBox);
+
+      const judgeRow = document.createElement("div");
+      judgeRow.style.display = "none";
+      judgeRow.style.gridTemplateColumns = "1fr 1fr";
+      judgeRow.style.gap = "12px";
+
+      const okBtn = document.createElement("button");
+      okBtn.className = "option-btn";
+      okBtn.style.justifyContent = "center";
+      okBtn.innerHTML = '<span class="option-marker" style="background:var(--success);color:#fff;">✓</span><span>我答對了</span>';
+      okBtn.addEventListener("click", () => handleAnswer(0));
+
+      const ngBtn = document.createElement("button");
+      ngBtn.className = "option-btn";
+      ngBtn.style.justifyContent = "center";
+      ngBtn.innerHTML = '<span class="option-marker" style="background:var(--danger);color:#fff;">✗</span><span>再練習一次</span>';
+      ngBtn.addEventListener("click", () => handleAnswer(1));
+
+      judgeRow.appendChild(okBtn);
+      judgeRow.appendChild(ngBtn);
+      revealWrap.appendChild(judgeRow);
+
+      revealBtn.addEventListener("click", () => {
+        revealBtn.style.display = "none";
+        ansBox.style.display = "block";
+        judgeRow.style.display = "grid";
+        $("quizHint").textContent = "核對完成後，請選擇「我答對了」或「再練習一次」";
+      });
+
+      optContainer.appendChild(revealWrap);
+      $("qFeedback").style.display = "none";
+      $("nextQuestionBtn").style.display = "none";
+      $("skipQuestionBtn").style.display = quiz.isMockExam ? "inline-flex" : "none";
+      $("quizHint").textContent = "思考完成後，點擊「顯示答案與詳解」核對";
+      return;
+    }
+
     q.options.forEach((optText, idx) => {
       const btn = document.createElement("button");
       btn.className = "option-btn";
@@ -423,10 +485,15 @@
 
     const fb = $("qFeedback");
     fb.className = "feedback-box " + (isCorrect ? "ok" : "ng");
-    const ansLabel = (MARKERS[q.answer] || "") + " " + q.options[q.answer];
-    fb.innerHTML =
-      '<h4>' + (isCorrect ? "🎉 答對了！太棒了！" : "💪 再加油！正確答案是：" + escapeHtml(ansLabel)) + '</h4>' +
-      (q.explanation ? '<p>' + escapeHtml(q.explanation) + '</p>' : '<p>這題已經' + (isCorrect ? '記錄為熟練！' : '自動加入「錯題本」，方便考前重練。') + '</p>');
+    if (q.type === "open") {
+      fb.innerHTML =
+        '<h4>' + (isCorrect ? "🎉 已記錄為熟練！" : "💪 已加入錯題本，考前記得再練習一次！") + '</h4>';
+    } else {
+      const ansLabel = (MARKERS[q.answer] || "") + " " + q.options[q.answer];
+      fb.innerHTML =
+        '<h4>' + (isCorrect ? "🎉 答對了！太棒了！" : "💪 再加油！正確答案是：" + escapeHtml(ansLabel)) + '</h4>' +
+        (q.explanation ? '<p>' + escapeHtml(q.explanation) + '</p>' : '<p>這題已經' + (isCorrect ? '記錄為熟練！' : '自動加入「錯題本」，方便考前重練。') + '</p>');
+    }
     fb.style.display = "block";
 
     $("skipQuestionBtn").style.display = "none";
